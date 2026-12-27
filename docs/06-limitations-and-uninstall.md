@@ -23,7 +23,7 @@ sh ~/teslacast-staging/uninstall.sh
 Este script:
 1. Elimina los flags temporales (`/var/tmp/teslacast_keepawake.on`, `/var/tmp/teslacast_audio_tap.on`).
 2. Descarga y borra `/Library/LaunchDaemons/com.teslacast*.plist`.
-3. Detiene `teslacast-server-darwin-arm64` y `iphonetd`.
+3. Detiene `teslacast-server-ios-arm64`, el servidor anterior `teslacast-server-darwin-arm64` e `iphonetd`.
 4. Desinstala `com.teslacast.daemon`, `com.teslacast.helper` y `com.teslacast.audiotap` mediante `dpkg -P`.
 5. Elimina `/opt/teslacast`, `/etc/teslacast`, `/var/log/teslacast*` y `~/teslacast-staging`.
 6. Recarga SpringBoard (`sbreload`).

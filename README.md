@@ -40,7 +40,7 @@ Solución completa, reversible y compilable **sin Mac** (mediante GitHub Actions
 ## Inicio rápido
 
 1. Sube este repositorio a un repo **privado** en GitHub y lanza el workflow **Build TeslaCast (No-Mac CI)**.
-2. Descarga los artifacts compilados (`teslacast-server-arm64`, `teslacast-roothide-arm64`, `teslacast-ios-app-arm64`).
+2. Descarga los artifacts compilados (`teslacast-server-ios-arm64`, `teslacast-roothide-arm64`, `teslacast-ios-app-arm64`). No uses el antiguo servidor `darwin-arm64`, que se compiló para macOS.
 3. Sigue [`docs/03-installation-and-build.md`](docs/03-installation-and-build.md) para desplegar por SSH (usando tu clave Ed25519 y un token generado localmente).
 4. Configura acceso remoto seguro con HTTPS + TURN/coturn según [`docs/04-usage-and-security.md`](docs/04-usage-and-security.md).
 

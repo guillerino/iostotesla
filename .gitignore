@@ -20,6 +20,7 @@ build/
 *.ipa
 *.tipa
 teslacast-server-darwin-arm64
+teslacast-server-ios-arm64
 
 # OS / Editors
 .DS_Store

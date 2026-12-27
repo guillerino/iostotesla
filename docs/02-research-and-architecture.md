@@ -110,4 +110,4 @@ Opciones analizadas (en orden recomendado):
 
 - **`ios/daemon`, `ios/tweak`, `feasibility-tests/02..04`:** Runner `macos-latest` con [`roothide/theos`](https://github.com/roothide/theos), `ARCHS=arm64`, `THEOS_PACKAGE_SCHEME=roothide` → paquetes `.deb` instalables con `dpkg -i`.
 - **`ios/app` (`TeslaCast.app` + `TeslaCastBroadcast.appex`):** Runner `macos-latest` con `xcodebuild` (sin firma Apple de pago), re-firmado ad-hoc mediante `ldid` con entitlements de App Group / ReplayKit → `.ipa` / `.tipa` instalable con TrollStore o `uicache`.
-- **`server/` (`teslacast-server`):** Compilación pura Go (`CGO_ENABLED=0 GOOS=darwin GOARCH=arm64`) en `ubuntu-latest` (más rápido y económico que macOS) → binario ligero único con la interfaz web embebida.
+- **`server/` (`teslacast-server`):** Compilación `GOOS=ios GOARCH=arm64 CGO_ENABLED=1` en `macos-latest`, con el SDK `iphoneos` y mínimo iOS 16.0. La interfaz web se instala por separado. La ejecución en el dispositivo requiere validación real y una firma y permisos adecuados para el entorno.

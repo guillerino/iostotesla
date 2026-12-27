@@ -11,6 +11,7 @@ if [ -f /Library/LaunchDaemons/com.teslacast.daemon.plist ]; then
 fi
 
 sudo killall teslacast-server-darwin-arm64 2>/dev/null || true
+sudo killall teslacast-server-ios-arm64 2>/dev/null || true
 sudo killall iphonetd 2>/dev/null || true
 
 if [ -f /etc/teslacast/server.env ]; then

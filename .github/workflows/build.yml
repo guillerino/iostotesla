@@ -6,11 +6,16 @@ on:
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      server_only:
+        description: Build only the iOS server
+        type: boolean
+        default: false
 
 jobs:
   build-server-go:
-    name: Build teslacast-server (Go darwin/arm64)
-    runs-on: ubuntu-latest
+    name: Build teslacast-server (Go iOS/arm64)
+    runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -19,27 +24,38 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: "1.22"
-          cache-dependency-path: server/go.sum
+          cache: false
 
-      - name: Tidy & cross-compile pure-Go binary for iPhone 8 (arm64)
+      - name: Test Mach-O platform verification
+        run: python3 -m unittest discover -s scripts -p 'test_check_ios_macho.py'
+
+      - name: Build iOS device executable for iPhone 8 (arm64)
         working-directory: server
         env:
-          CGO_ENABLED: "0"
-          GOOS: darwin
+          CGO_ENABLED: "1"
+          GOOS: ios
           GOARCH: arm64
         run: |
+          export CC="$(xcrun --sdk iphoneos --find clang)"
+          SDKROOT="$(xcrun --sdk iphoneos --show-sdk-path)"
+          export CGO_CFLAGS="-arch arm64 -isysroot $SDKROOT -miphoneos-version-min=16.0"
+          export CGO_LDFLAGS="$CGO_CFLAGS"
           go mod tidy
-          go build -trimpath -ldflags="-s -w" -o ../dist/teslacast-server-darwin-arm64 .
-          ls -lh ../dist/teslacast-server-darwin-arm64
+          mkdir -p ../dist
+          go build -trimpath -ldflags="-s -w" -o ../dist/teslacast-server-ios-arm64 .
+          python3 ../scripts/check_ios_macho.py ../dist/teslacast-server-ios-arm64
+          ls -lh ../dist/teslacast-server-ios-arm64
 
       - name: Upload server artifact
         uses: actions/upload-artifact@v4
         with:
-          name: teslacast-server-arm64
-          path: dist/teslacast-server-darwin-arm64
+          name: teslacast-server-ios-arm64
+          path: dist/teslacast-server-ios-arm64
+          if-no-files-found: error
 
   build-roothide-theos:
     name: Build RootHide daemon, tweak & feasibility tools (arm64)
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.server_only != true }}
     runs-on: macos-latest
     steps:
       - name: Checkout repository
@@ -101,6 +117,7 @@ jobs:
 
   build-ios-app:
     name: Build TeslaCast.app + ReplayKit Broadcast Extension (.ipa/.tipa)
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.server_only != true }}
     runs-on: macos-latest
     steps:
       - name: Checkout repository
