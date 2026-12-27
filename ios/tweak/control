@@ -1,0 +1,9 @@
+Package: com.teslacast.helper
+Name: TeslaCast Helper
+Version: 1.0.0
+Architecture: iphoneos-arm64e
+Description: Optional SpringBoard keep-awake helper for TeslaCast (active only while /var/tmp/teslacast_keepawake.on exists).
+Maintainer: TeslaCast Project
+Author: TeslaCast Project
+Section: Tweaks
+Depends: firmware (>= 15.0), ellekit

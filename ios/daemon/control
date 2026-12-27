@@ -1,0 +1,9 @@
+Package: com.teslacast.daemon
+Name: TeslaCast Daemon & Helper
+Version: 1.0.0
+Architecture: iphoneos-arm64e
+Description: HID touch injection, keep-awake, and telemetry daemon for TeslaCast (iPhone 8 / iOS 16 / Dopamine RootHide).
+Maintainer: TeslaCast Project
+Author: TeslaCast Project
+Section: Networking
+Depends: firmware (>= 15.0), ellekit

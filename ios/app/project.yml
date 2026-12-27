@@ -1,0 +1,48 @@
+name: TeslaCast
+options:
+  bundleIdPrefix: com.teslacast
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: NO
+    CODE_SIGN_IDENTITY: ""
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGNING_ALLOWED: NO
+    ENABLE_BITCODE: NO
+    SWIFT_VERSION: "5.0"
+targets:
+  TeslaCast:
+    type: application
+    platform: iOS
+    sources:
+      - path: TeslaCastApp
+    info:
+      path: TeslaCastApp/Info.plist
+    entitlements:
+      path: TeslaCastApp/TeslaCastApp.entitlements
+    dependencies:
+      - target: TeslaCastBroadcast
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.teslacast.app
+  TeslaCastBroadcast:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: TeslaCastBroadcast
+    info:
+      path: TeslaCastBroadcast/Info.plist
+    entitlements:
+      path: TeslaCastBroadcast/TeslaCastBroadcast.entitlements
+    frameworks:
+      - framework: ReplayKit.framework
+      - framework: VideoToolbox.framework
+      - framework: AVFoundation.framework
+      - framework: CoreMedia.framework
+      - framework: CoreVideo.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.teslacast.app.broadcast

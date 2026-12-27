@@ -1,0 +1,9 @@
+Package: com.teslacast.audiotap
+Name: TeslaCast Audio Tap (Fallback)
+Version: 1.0.0
+Architecture: iphoneos-arm64e
+Description: Optional fallback mediaserverd internal audio tap for TeslaCast (active only while /var/tmp/teslacast_audio_tap.on exists).
+Maintainer: TeslaCast Project
+Author: TeslaCast Project
+Section: Tweaks
+Depends: firmware (>= 15.0), ellekit

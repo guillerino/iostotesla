@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ExecuteAllowed</key>
+	<true/>
+	<key>Label</key>
+	<string>com.teslacast.daemon</string>
+	<key>KeepAlive</key>
+	<true/>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>ProcessType</key>
+	<string>Interactive</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>__JBROOT__/usr/bin/iphonetd</string>
+		<string>--port</string>
+		<string>47102</string>
+	</array>
+	<key>UserName</key>
+	<string>root</string>
+	<key>StandardOutPath</key>
+	<string>__JBROOT__/var/log/teslacast-iphonetd.log</string>
+	<key>StandardErrorPath</key>
+	<string>__JBROOT__/var/log/teslacast-iphonetd.err.log</string>
+	<key>__Patched</key>
+	<true/>
+</dict>
+</plist>

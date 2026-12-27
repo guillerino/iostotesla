@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#0a0d12">
+  <title>TeslaCast — iPhone 8 Remote</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="auth-overlay" class="overlay">
+    <form id="login-form" class="card" autocomplete="off">
+      <h1>TeslaCast</h1>
+      <p class="subtitle">Acceso seguro al iPhone 8 remoto.<br>Úsalo únicamente con el vehículo estacionado (<strong>Park</strong>).</p>
+      <label for="token-input">Token de acceso</label>
+      <input id="token-input" type="password" placeholder="Introduce tu token" required>
+      <button type="submit" class="btn btn-primary">Entrar y conectar</button>
+      <p id="login-error" class="error" hidden></p>
+    </form>
+  </div>
+
+  <header class="topbar">
+    <div class="status-group">
+      <span id="conn-dot" class="dot offline"></span>
+      <span id="conn-label">Desconectado</span>
+      <span class="pill" id="stat-rtt">RTT — ms</span>
+      <span class="pill" id="stat-res">—×—</span>
+      <span class="pill" id="stat-fps">— FPS</span>
+      <span class="pill hide-sm" id="stat-health">Temp —</span>
+    </div>
+    <div class="controls-group">
+      <label class="vol-wrap" title="Volumen del audio">
+        <span>🔊</span>
+        <input id="vol-slider" type="range" min="0" max="1" step="0.05" value="0.8">
+      </label>
+      <button id="btn-audio" class="btn btn-sm">Activar audio</button>
+      <button id="btn-connect" class="btn btn-sm btn-primary">Conectar</button>
+      <button id="btn-disconnect" class="btn btn-sm" hidden>Desconectar</button>
+      <button id="btn-logout" class="btn btn-sm btn-danger" title="Cerrar sesión y revocar">Salir</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="park-banner">Solo para uso con el Tesla estacionado (Park).</div>
+    <div id="screen-wrap" class="screen-wrap">
+      <video id="remote-video" autoplay playsinline muted></video>
+      <img id="mjpeg-view" alt="Diagnóstico MJPEG" hidden>
+      <div id="touch-layer" class="touch-layer"></div>
+      <div id="empty-hint" class="empty-hint">
+        <p>Esperando stream de vídeo desde el iPhone 8…</p>
+        <small>Asegúrate de haber iniciado ReplayKit en la app TeslaCast del iPhone.</small>
+      </div>
+    </div>
+  </main>
+
+  <footer class="dock">
+    <button data-btn="home" class="btn btn-dock">⌂ Inicio</button>
+    <button data-btn="switcher" class="btn btn-dock">▢ Apps</button>
+    <button data-btn="voldown" class="btn btn-dock">🔉 Vol −</button>
+    <button data-btn="volup" class="btn btn-dock">🔊 Vol +</button>
+    <button data-btn="wake" class="btn btn-dock">☼ Bloq / Desp</button>
+    <button id="btn-mjpeg" class="btn btn-dock">Modo MJPEG</button>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
