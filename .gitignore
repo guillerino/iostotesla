@@ -1,0 +1,28 @@
+# Secrets / Credentials / Keys
+*.env
+*.pem
+*.key
+*.crt
+*.p12
+*.mobileprovision
+id_ed25519*
+authorized_keys
+server.env
+
+# Build outputs & toolchains
+theos/
+dist/
+packages/
+.theos/
+build/
+*.xcodeproj/
+*.deb
+*.ipa
+*.tipa
+teslacast-server-darwin-arm64
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
