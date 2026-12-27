@@ -1,0 +1,152 @@
+name: Build TeslaCast (No-Mac CI)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-server-go:
+    name: Build teslacast-server (Go darwin/arm64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Go 1.22
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache-dependency-path: server/go.sum
+
+      - name: Tidy & cross-compile pure-Go binary for iPhone 8 (arm64)
+        working-directory: server
+        env:
+          CGO_ENABLED: "0"
+          GOOS: darwin
+          GOARCH: arm64
+        run: |
+          go mod tidy
+          go build -trimpath -ldflags="-s -w" -o ../dist/teslacast-server-darwin-arm64 .
+          ls -lh ../dist/teslacast-server-darwin-arm64
+
+      - name: Upload server artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: teslacast-server-arm64
+          path: dist/teslacast-server-darwin-arm64
+
+  build-roothide-theos:
+    name: Build RootHide daemon, tweak & feasibility tools (arm64)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Checkout roothide/theos
+        uses: actions/checkout@v4
+        with:
+          repository: roothide/theos
+          ref: master
+          path: theos
+          submodules: recursive
+
+      - name: Fetch iOS SDKs
+        run: git clone --depth 1 https://github.com/theos/sdks.git theos/sdks
+
+      - name: Ensure ldid is available
+        run: |
+          if ! command -v ldid >/dev/null 2>&1; then
+            brew install ldid
+          fi
+
+      - name: Build iphonetd daemon (.deb RootHide)
+        env:
+          THEOS: ${{ github.workspace }}/theos
+          THEOS_PACKAGE_SCHEME: roothide
+        run: |
+          mkdir -p dist/roothide
+          make -C ios/daemon package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide
+          cp ios/daemon/packages/*.deb dist/roothide/ || true
+          cp ios/daemon/.theos/obj/debug/iphonetd dist/roothide/ 2>/dev/null || cp ios/daemon/.theos/obj/iphonetd dist/roothide/ 2>/dev/null || true
+
+      - name: Build TeslaCastHelper SpringBoard tweak (.deb RootHide)
+        env:
+          THEOS: ${{ github.workspace }}/theos
+          THEOS_PACKAGE_SCHEME: roothide
+        run: |
+          make -C ios/tweak package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide
+          cp ios/tweak/packages/*.deb dist/roothide/ || true
+
+      - name: Build Phase 3 feasibility tools (hid_test, capture_test, AudioTap)
+        env:
+          THEOS: ${{ github.workspace }}/theos
+          THEOS_PACKAGE_SCHEME: roothide
+        run: |
+          make -C feasibility-tests/02-touch-hid FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide
+          make -C feasibility-tests/03-screen-capture-fallback FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide
+          make -C feasibility-tests/04-mediaserverd-audio-tap package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=roothide
+          cp feasibility-tests/02-touch-hid/.theos/obj/hid_test dist/roothide/ 2>/dev/null || true
+          cp feasibility-tests/03-screen-capture-fallback/.theos/obj/capture_test dist/roothide/ 2>/dev/null || true
+          cp feasibility-tests/04-mediaserverd-audio-tap/packages/*.deb dist/roothide/ || true
+          ls -lh dist/roothide/
+
+      - name: Upload RootHide artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: teslacast-roothide-arm64
+          path: dist/roothide/*
+
+  build-ios-app:
+    name: Build TeslaCast.app + ReplayKit Broadcast Extension (.ipa/.tipa)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen & ldid
+        run: brew install xcodegen ldid
+
+      - name: Generate Xcode project
+        working-directory: ios/app
+        run: xcodegen generate
+
+      - name: Build unsigned arm64 app + Broadcast Upload Extension
+        working-directory: ios/app
+        run: |
+          xcodebuild \
+            -project TeslaCast.xcodeproj \
+            -scheme TeslaCast \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=NO \
+            build
+
+      - name: Ad-hoc sign with entitlements and package .ipa / .tipa
+        run: |
+          APP="ios/app/build/Build/Products/Release-iphoneos/TeslaCast.app"
+          EXT="$APP/PlugIns/TeslaCastBroadcast.appex"
+          ldid -Sios/app/TeslaCastBroadcast/TeslaCastBroadcast.entitlements "$EXT/TeslaCastBroadcast"
+          ldid -Sios/app/TeslaCastApp/TeslaCastApp.entitlements "$APP/TeslaCast"
+          mkdir -p dist/Payload
+          cp -R "$APP" dist/Payload/
+          (cd dist && zip -qr TeslaCast-unsigned-arm64.ipa Payload && cp TeslaCast-unsigned-arm64.ipa TeslaCast-arm64.tipa)
+          rm -rf dist/Payload
+          (cd dist && shasum -a 256 TeslaCast-*.ipa TeslaCast-*.tipa > checksums-app.sha256)
+          ls -lh dist/
+
+      - name: Upload iOS app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: teslacast-ios-app-arm64
+          path: |
+            dist/TeslaCast-unsigned-arm64.ipa
+            dist/TeslaCast-arm64.tipa
+            dist/checksums-app.sha256
