@@ -124,9 +124,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
         lastFrameSentTime = now
         frameCount += 1
 
-        CVPixelBufferRetain(srcBuffer)
         encodeQueue.async { [weak self] in
-            defer { CVPixelBufferRelease(srcBuffer) }
             guard let self = self else { return }
 
             if self.vtSession == nil || self.encoderWidth != dstW || self.encoderHeight != dstH {
@@ -196,15 +194,12 @@ final class SampleHandler: RPBroadcastSampleHandler {
         CVPixelBufferPoolCreate(kCFAllocatorDefault, poolAttrs as CFDictionary, pixAttrs as CFDictionary, &pool)
 
         var session: VTCompressionSession?
-        let spec: [CFString: Any] = [
-            kVTVideoEncoderSpecification_EnableHardwareAcceleratedVideoEncoder: true
-        ]
         let status = VTCompressionSessionCreate(
             allocator: kCFAllocatorDefault,
             width: Int32(width),
             height: Int32(height),
             codecType: kCMVideoCodecType_H264,
-            encoderSpecification: spec as CFDictionary,
+            encoderSpecification: nil,
             imageBufferAttributes: nil,
             compressedDataAllocator: nil,
             outputCallback: { refcon, _, status, _, sb in
@@ -222,7 +217,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
         let bitrate = configuredBitrate > 250_000 ? configuredBitrate : baseBitrate
 
         VTSessionSetProperty(s, key: kVTCompressionPropertyKey_RealTime, value: kCFBooleanTrue)
-        VTSessionSetProperty(s, key: kVTCompressionPropertyKey_ProfileLevel, value: kVTProfileLevel_H264_ConstrainedBaseline_3_1)
+        VTSessionSetProperty(s, key: kVTCompressionPropertyKey_ProfileLevel, value: kVTProfileLevel_H264_Baseline_3_1)
         VTSessionSetProperty(s, key: kVTCompressionPropertyKey_AllowFrameReordering, value: kCFBooleanFalse)
         VTSessionSetProperty(s, key: kVTCompressionPropertyKey_AverageBitRate, value: bitrate as CFNumber)
         VTSessionSetProperty(s, key: kVTCompressionPropertyKey_ExpectedFrameRate, value: currentFPS as CFNumber)
