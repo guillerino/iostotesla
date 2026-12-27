@@ -54,7 +54,7 @@ jobs:
           submodules: recursive
 
       - name: Fetch iOS SDKs
-        run: git clone --depth 1 https://github.com/theos/sdks.git theos/sdks
+        run: rm -rf theos/sdks git clone --depth 1 https://github.com/theos/sdks.git theos/sdks
 
       - name: Ensure ldid is available
         run: |
