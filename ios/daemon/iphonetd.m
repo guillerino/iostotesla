@@ -28,6 +28,7 @@ enum {
 };
 
 typedef uint32_t IOPMAssertionID;
+typedef int32_t IOReturn;
 static const IOPMAssertionID kIOPMNullAssertionID = 0;
 
 // Dynamic IOKit / BackBoardServices symbols
