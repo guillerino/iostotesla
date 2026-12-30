@@ -43,6 +43,10 @@ jobs:
           go mod tidy
           mkdir -p ../dist
           go build -trimpath -ldflags="-s -w" -o ../dist/teslacast-server-ios-arm64 .
+          if ! command -v ldid >/dev/null 2>&1; then
+            brew install ldid
+          fi
+          ldid -Sentitlements.plist ../dist/teslacast-server-ios-arm64
           python3 ../scripts/check_ios_macho.py ../dist/teslacast-server-ios-arm64
           ls -lh ../dist/teslacast-server-ios-arm64
 
